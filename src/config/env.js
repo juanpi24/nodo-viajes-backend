@@ -18,4 +18,6 @@ export const env = {
   backendUrl: process.env.BACKEND_URL || 'http://localhost:3000',
   mpAccessToken: process.env.MP_ACCESS_TOKEN || '',
   mpPublicKey: process.env.MP_PUBLIC_KEY || '',
+  EXTERNAL_API_MOCKAPI_URL: process.env.EXTERNAL_API_MOCKAPI_URL || 'https://6ae348d9933120ae20f898f8.mockapi.io/destinosAR',
+  EXTERNAL_API_METEO_URL: process.env.EXTERNAL_API_METEO_URL || 'https://api.open-meteo.com/v1/forecast'
 };

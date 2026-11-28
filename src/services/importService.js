@@ -2,7 +2,7 @@
 import { env } from '../config/env.js';
 
 export const importFromExternalApi = async () => {
-  const apiUrl = env.externalApiUrl || 'https://6ae348d9933120ae20f898f8.mockapi.io/destinosAR';
+  const apiUrl = env.EXTERNAL_API_MOCKAPI_URL || 'https://6ae348d9933120ae20f898f8.mockapi.io/destinosAR';
 
   try {
     const response = await fetch(apiUrl);

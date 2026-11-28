@@ -1,4 +1,5 @@
 ﻿import { getPackageById } from './packageService.js';
+import { env } from '../config/env.js';
 
 export const getWeatherForPackage = async (id) => {
   const pkg = await getPackageById(id);
@@ -8,7 +9,8 @@ export const getWeatherForPackage = async (id) => {
   }
 
   const { lat, lng } = pkg.coordenadas;
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current_weather=true`;
+  const baseUrl = env.EXTERNAL_API_METEO_URL || 'https://api.open-meteo.com/v1/forecast';
+  const url = `${baseUrl}?latitude=${lat}&longitude=${lng}&current_weather=true`;
 
   try {
     const response = await fetch(url); // Node 18+ tiene fetch nativo
