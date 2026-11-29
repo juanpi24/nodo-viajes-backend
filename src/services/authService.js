@@ -31,3 +31,30 @@ export const login = async ({ email, password }) => {
   const token = signToken({ id: user._id, rol: user.rol });
   return { user, token };
 };
+
+
+export const updateProfile = async (userId, data) => {
+  const user = await User.findById(userId);
+  if (!user) throw new Error('Usuario no encontrado');
+
+  // Si el email cambió, verificamos que no esté en uso por otro
+  if (data.email && data.email !== user.email) {
+    const existe = await User.findOne({ email: data.email });
+    if (existe) {
+      const error = new Error('El email ya está registrado por otro usuario');
+      error.status = 409;
+      throw error;
+    }
+  }
+
+  user.nombre = data.nombre || user.nombre;
+  user.email = data.email || user.email;
+  
+  // Solo actualizamos el password si el usuario escribió uno nuevo
+  if (data.password && data.password.trim() !== '') {
+    user.password = await hashPassword(data.password);
+  }
+
+  await user.save();
+  return user;
+};

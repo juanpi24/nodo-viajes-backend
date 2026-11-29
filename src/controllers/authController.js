@@ -21,3 +21,12 @@ export const login = async (req, res, next) => {
 export const me = async (req, res) => {
   res.json({ user: req.user });
 };
+
+export const updateProfile = async (req, res, next) => {
+  try {
+    const updatedUser = await authService.updateProfile(req.user._id, req.body);
+    res.json({ user: updatedUser });
+  } catch (error) {
+    next(error);
+  }
+};
