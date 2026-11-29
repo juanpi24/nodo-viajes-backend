@@ -26,7 +26,19 @@ export const getUserById = async (id) => {
 };
 
 export const updateUser = async (id, data) => {
-  const user = await User.findByIdAndUpdate(id, data, { new: true, runValidators: true }).select('-password');
+  const updateData = { ...data };
+
+  if (updateData.password && updateData.password.trim() !== '') {
+    updateData.password = await hashPassword(updateData.password);
+  } else {
+    delete updateData.password;
+  }
+
+  const user = await User.findByIdAndUpdate(id, updateData, {
+    new: true,
+    runValidators: true,
+  }).select('-password');
+
   if (!user) {
     const error = new Error('Usuario no encontrado');
     error.status = 404;
