@@ -256,6 +256,62 @@ Respuesta `200`:
 }
 ```
 
+#### ✏️ `PUT /api/auth/profile`
+
+Permite que el usuario autenticado actualice su propio perfil sin modificar usuarios de otros identificadores.
+
+Acceso: autenticado.
+
+Header:
+
+```http
+Authorization: Bearer <token>
+```
+
+Body:
+
+```json
+{
+  "nombre": "Juan Pablo Pérez",
+  "email": "juan.perez@example.com",
+  "password": "NuevaPassword123"
+}
+```
+
+- `nombre`: requerido por la validación Zod; debe tener entre 2 y 80 caracteres.
+- `email`: requerido por la validación Zod y debe ser una dirección válida.
+- `password`: opcional; si se informa, debe tener al menos 6 caracteres.
+- La contraseña se cifra con bcrypt antes de guardar el usuario.
+- El email no puede estar registrado por otro usuario.
+
+Respuesta `200`:
+
+```json
+{
+  "user": {
+    "_id": "...",
+    "nombre": "Juan Pablo Pérez",
+    "email": "juan.perez@example.com",
+    "rol": "cliente"
+  }
+}
+```
+
+Errores comunes:
+
+- `401`: token faltante, inválido o expirado.
+- `409`: el nuevo email ya está registrado por otro usuario.
+- `400`: datos inválidos o contraseña demasiado corta.
+
+Ejemplo con curl:
+
+```bash
+curl -X PUT http://localhost:3000/api/auth/profile \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d "{\"nombre\":\"Juan Pablo Perez\",\"email\":\"juan.perez@example.com\",\"password\":\"NuevaPassword123\"}"
+```
+
 ### 👥 Usuarios
 
 Todas las rutas de este recurso requieren rol `admin`.
