@@ -1,16 +1,39 @@
 ﻿import * as packageRepository from '../repositories/packageRepository.js';
 
+const buildAccentInsensitiveRegex = (text) => {
+  const normalized = text
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  const pattern = normalized
+    .replace(/a/gi, '[aáàäâ]')
+    .replace(/e/gi, '[eéèëê]')
+    .replace(/i/gi, '[iíìïî]')
+    .replace(/o/gi, '[oóòöô]')
+    .replace(/u/gi, '[uúùüû]')
+    .replace(/n/gi, '[nñ]');
+
+  return new RegExp(pattern, 'i');
+};
+
 export const listPackages = async (query) => {
-  const { page = 1, limit = 10, search, categoria, minPrecio, maxPrecio } = query;
-  
+  const {
+    page = 1,
+    limit = 10,
+    search,
+    categoria,
+    minPrecio,
+    maxPrecio,
+  } = query;
+
   const filter = {};
-  if (search) {
-    filter.$or = [
-      { titulo: { $regex: search, $options: 'i' } },
-      { destino: { $regex: search, $options: 'i' } }
-    ];
+  if (search && search.trim()) {
+    const searchRegex = buildAccentInsensitiveRegex(search);
+    filter.$or = [{ titulo: searchRegex }, { destino: searchRegex }];
   }
-  if (categoria) filter.categoria = categoria;
+  if (categoria && categoria !== 'Todas') filter.categoria = categoria;
   if (minPrecio || maxPrecio) {
     filter.precio = {};
     if (minPrecio) filter.precio.$gte = Number(minPrecio);
@@ -23,7 +46,7 @@ export const listPackages = async (query) => {
 
   const [data, total] = await Promise.all([
     packageRepository.findAll(filter, skip, limitNum),
-    packageRepository.countAll(filter)
+    packageRepository.countAll(filter),
   ]);
 
   return {
@@ -32,8 +55,8 @@ export const listPackages = async (query) => {
       total,
       page: pageNum,
       limit: limitNum,
-      totalPages: Math.ceil(total / limitNum)
-    }
+      totalPages: Math.ceil(total / limitNum),
+    },
   };
 };
 
